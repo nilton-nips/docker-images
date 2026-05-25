@@ -95,6 +95,11 @@ docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
 docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
     python /opt/feabas/scripts/align_main.py --mode matching
 
+# Optional QC: visualize match coverage before optimization.
+# Outputs overlays to work_dir/align/matches/match_cover/ — yellow = good coverage, missing yellow = gaps.
+docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+    python /opt/feabas/tools/visualize_align_match_coverage.py
+
 docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
     python /opt/feabas/scripts/align_main.py --mode optimization
 
