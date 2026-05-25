@@ -39,6 +39,9 @@ WORKDIR /my_project
 # Set MALLOC_ARENA_MAX to mitigate RAM fragmentation when using TensorStore
 # (see https://github.com/YuelongWu/feabas#tensorstore-related-ram-issue)
 ENV MALLOC_ARENA_MAX=2
+# Allow running as arbitrary UID/GID (-u flag) without a writable home dir.
+# Tools like matplotlib fall back to $HOME for config/cache.
+ENV HOME=/tmp
 
 # Default: confirm the install is healthy on bare invocation.
 # Override with your actual command, e.g.:
