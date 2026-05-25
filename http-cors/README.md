@@ -1,4 +1,4 @@
-# docker-cors
+# http-cors
 
 Lightweight nginx-based HTTP server with CORS support, designed to serve local volumetric data to [Neuroglancer](https://github.com/google/neuroglancer).
 
@@ -10,7 +10,7 @@ nginx is configured to:
 ## Build
 
 ```bash
-docker build -t docker-cors .
+docker build -t http-cors .
 ```
 
 ## Run
@@ -21,7 +21,7 @@ Mount a local data directory and choose a host port:
 docker run --rm \
   -v /path/to/your/data:/data \
   -p <port>:80 \
-  docker-cors
+  http-cors
 ```
 
 For example, to serve `/data/nilton/my_dataset` on port `9000`:
@@ -30,7 +30,7 @@ For example, to serve `/data/nilton/my_dataset` on port `9000`:
 docker run --rm \
   -v /data/nilton/my_dataset:/data \
   -p 9000:80 \
-  docker-cors
+  http-cors
 ```
 
 The data will then be reachable at `http://localhost:9000/`.
