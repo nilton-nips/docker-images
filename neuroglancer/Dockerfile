@@ -1,4 +1,4 @@
-FROM node:20-slim AS builder
+FROM node:22-slim AS builder
 
 RUN apt-get update && apt-get install -y git python3 make g++ && rm -rf /var/lib/apt/lists/*
 
@@ -13,7 +13,7 @@ RUN npm install && npm run build
 
 FROM nginx:stable-alpine
 
-COPY --from=builder /neuroglancer/dist/min/ /usr/share/nginx/html/
+COPY --from=builder /neuroglancer/dist/client/ /usr/share/nginx/html/
 
 EXPOSE 80
 
