@@ -30,6 +30,10 @@ RUN git clone https://github.com/YuelongWu/feabas.git . \
     && pip install --no-cache-dir git+https://github.com/drufat/triangle.git \
     && pip install --no-cache-dir -e .
 
+RUN useradd --no-create-home --uid 1000 feabas \
+    && chown -R feabas:feabas /opt/feabas
+USER feabas
+
 # Mount point for the user's dataset working directory.
 # Map your local project folder here at runtime, e.g.:
 #   docker run -v /path/to/my_project:/my_project feabas <command>
