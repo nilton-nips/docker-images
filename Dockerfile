@@ -34,26 +34,33 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
-# Run as an unprivileged user; the container is already isolated.
+# Default to a non-root user for safety. Nothing is tied to this user's
+# home, so the image also runs cleanly under an arbitrary `--user UID:GID`
+# (e.g. to make bind-mounted outputs editable on the host).
 RUN useradd -ms /bin/bash pytc
-USER pytc
-WORKDIR /home/pytc
 
-# Use a virtualenv: Ubuntu 24.04 marks the system Python as externally
-# managed (PEP 668), and a venv keeps the install self-contained.
-RUN python3 -m venv /home/pytc/venv
-ENV PATH=/home/pytc/venv/bin:${PATH} \
-    VIRTUAL_ENV=/home/pytc/venv
+# Install as root into a neutral, world-readable location so any UID can
+# run it, and point HOME at a world-writable path for caches/config
+# (torch hub, matplotlib, pip). A venv is required because Ubuntu 24.04
+# marks the system Python as externally managed (PEP 668).
+RUN python3 -m venv /opt/venv
+ENV PATH=/opt/venv/bin:${PATH} \
+    VIRTUAL_ENV=/opt/venv \
+    HOME=/tmp
 
 # Install PyTorch from the CUDA wheel index, then PyTC from source. The
 # editable install builds the Cython extensions in place.
 RUN pip install --upgrade pip setuptools wheel
 RUN pip install --index-url https://download.pytorch.org/whl/${TORCH_CUDA} \
         torch torchvision
-RUN git clone --depth 1 --branch ${PYTC_REF} ${PYTC_REPO} pytorch_connectomics \
-    && pip install --editable ./pytorch_connectomics
+RUN git clone --depth 1 --branch ${PYTC_REF} ${PYTC_REPO} /opt/pytorch_connectomics \
+    && pip install --editable /opt/pytorch_connectomics
 
-WORKDIR /home/pytc/pytorch_connectomics
+# World-writable working dir intended to be bind-mounted; outputs written
+# here land owned by the runtime UID/GID, so they are editable on the host.
+RUN mkdir -p /workspace && chmod 1777 /workspace
+WORKDIR /workspace
+USER pytc
 
 # TensorBoard, for monitoring training from the host.
 EXPOSE 6006
