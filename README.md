@@ -1,6 +1,6 @@
 # PyTorch Connectomics (PyTC) Docker Image
 
-GPU Docker image for [PyTorch Connectomics](https://github.com/zudi-lin/pytorch_connectomics) — a deep-learning toolbox for semantic and instance segmentation of electron-microscopy connectomics data.
+GPU Docker image for [PyTorch Connectomics](https://github.com/PytorchConnectomics/pytorch_connectomics) — a deep-learning toolbox for semantic and instance segmentation of electron-microscopy connectomics data.
 
 The image builds PyTC from source on top of an official NVIDIA CUDA runtime. PyTorch is installed from its CUDA wheel index, which bundles its own CUDA runtime and cuDNN, so the image is portable across GPU generations and host CUDA versions.
 
@@ -22,7 +22,7 @@ docker build -t pytc:latest .
 | `CUDA_VERSION` | `12.8.1` | Base NVIDIA CUDA image version |
 | `UBUNTU_VERSION` | `24.04` | Base Ubuntu version |
 | `TORCH_CUDA` | `cu128` | PyTorch CUDA wheel channel |
-| `PYTC_REPO` | `https://github.com/zudi-lin/pytorch_connectomics.git` | Source repository |
+| `PYTC_REPO` | `https://github.com/PytorchConnectomics/pytorch_connectomics.git` | Source repository |
 | `PYTC_REF` | `master` | Branch or tag to install |
 
 The default `cu128` wheels support a broad range of GPU architectures, from Turing through **Blackwell (`sm_120`, e.g. RTX PRO 6000)**, in a single image.

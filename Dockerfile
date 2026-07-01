@@ -18,7 +18,7 @@ FROM nvidia/cuda:${CUDA_VERSION}-cudnn-runtime-ubuntu${UBUNTU_VERSION}
 
 # Git repository / ref to install PyTC from, and the PyTorch CUDA wheel
 # channel (must be Blackwell-capable, i.e. cu128+, for RTX PRO 6000 / sm_120).
-ARG PYTC_REPO=https://github.com/zudi-lin/pytorch_connectomics.git
+ARG PYTC_REPO=https://github.com/PytorchConnectomics/pytorch_connectomics.git
 ARG PYTC_REF=master
 ARG TORCH_CUDA=cu128
 
