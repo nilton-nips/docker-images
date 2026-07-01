@@ -50,17 +50,29 @@ Start an interactive GPU session:
 docker run --rm -it --gpus all pytc:latest
 ```
 
-Mount your data and TensorBoard log directory, and expose port 6006:
+Bind-mount your working directory (data, configs, outputs) at `/workspace` and expose port 6006:
 
 ```bash
 docker run --rm -it --gpus all \
   -p 6006:6006 \
-  -v /path/to/data:/data \
-  -v /path/to/logs:/logs \
+  -v "$PWD:/workspace" \
   pytc:latest
 ```
 
-Verify the GPU is visible to PyTorch inside the container:
+### Editing outputs on the host
+
+By default the container runs as the non-root user `pytc`. To make files it writes to the mounted `/workspace` owned by you on the host (so you can edit them directly), run it as your own UID/GID:
+
+```bash
+docker run --rm -it --gpus all \
+  --user "$(id -u):$(id -g)" \
+  -v "$PWD:/workspace" \
+  pytc:latest
+```
+
+The image is installed in a UID-neutral way (see Notes), so it runs cleanly under any `--user`.
+
+### Verify the GPU
 
 ```bash
 docker run --rm --gpus all pytc:latest \
@@ -69,6 +81,8 @@ docker run --rm --gpus all pytc:latest \
 
 ## Notes
 
-- The toolbox is installed in editable mode under `/home/pytc/pytorch_connectomics`, which is also the working directory.
-- Runs as the unprivileged user `pytc`; Python lives in a virtualenv at `/home/pytc/venv` (Ubuntu 24.04 marks the system Python as externally managed under PEP 668).
-- Port `6006` is exposed for TensorBoard; run `tensorboard --logdir=/logs --host=0.0.0.0` inside the container to monitor training from the host.
+- The toolbox is installed in editable mode under `/opt/pytorch_connectomics`, and Python lives in a virtualenv at `/opt/venv` — both world-readable so the image runs under any UID. (A venv is required because Ubuntu 24.04 marks the system Python as externally managed under PEP 668.)
+- `HOME` is set to `/tmp` so caches and config (torch hub, matplotlib, pip) are writable regardless of the runtime UID.
+- The default working directory is `/workspace` (world-writable), intended to be bind-mounted; files written there are owned by the runtime UID/GID and thus editable on the host.
+- Defaults to the non-root user `pytc`; override with `--user UID:GID` as shown above. Installed source under `/opt` is read-only at runtime — mount your own configs/data into `/workspace` rather than editing it.
+- Port `6006` is exposed for TensorBoard; run `tensorboard --logdir=/workspace/logs --host=0.0.0.0` inside the container to monitor training from the host.
