@@ -47,6 +47,19 @@ ENV MALLOC_ARENA_MAX=2
 # Tools like matplotlib fall back to $HOME for config/cache.
 ENV HOME=/tmp
 
+# Usage with specific User ID and Group ID:
+# ============================================
+# To run the container as a specific user and group, use the -u flag:
+#   docker run -u <uid>:<gid> -v /path/to/my_project:/my_project feabas <command>
+#
+# Example with UID 1001 and GID 1001:
+#   docker run -u 1001:1001 -v /path/to/my_project:/my_project feabas \
+#     python scripts/stitch_main.py --mode matching
+#
+# This is useful when you want the container to write files with specific
+# ownership matching your host system user. The environment is configured
+# to support arbitrary UID/GID via the HOME=/tmp setting.
+
 # Default: confirm the install is healthy on bare invocation.
 # Override with your actual command, e.g.:
 #   docker run feabas python scripts/stitch_main.py --mode matching
