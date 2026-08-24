@@ -54,6 +54,24 @@ docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
     python /opt/feabas/scripts/<script>_main.py --mode <mode>
 ```
 
+### Running with Specific User ID and Group ID
+
+To run the container as a specific user and group (useful for matching host system file ownership), use the `-u` flag:
+
+```bash
+docker run --rm -u <uid>:<gid> -v /path/to/my_project:/my_project feabas:90a42c4 \
+    python /opt/feabas/scripts/<script>_main.py --mode <mode>
+```
+
+**Example with UID 1001 and GID 1001:**
+
+```bash
+docker run --rm -u 1001:1001 -v /path/to/my_project:/my_project feabas:90a42c4 \
+    python /opt/feabas/scripts/stitch_main.py --mode matching
+```
+
+The container is configured with `HOME=/tmp` to support running as arbitrary UID/GID without requiring a writable home directory. This allows tools like matplotlib to function correctly.
+
 ### Stitching
 
 ```bash
