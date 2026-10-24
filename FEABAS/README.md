@@ -125,6 +125,28 @@ docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
     python /opt/feabas/scripts/align_main.py --mode rendering
 ```
 
+### Tensorstore Rendering
+
+Alternative to the PNG tile rendering above: renders the aligned stack directly into a
+sharded `neuroglancer_precomputed` TensorStore volume at `work_dir/aligned_tensorstore/`,
+instead of individual PNG tiles under `work_dir/aligned_stack/`. Both consume the same
+`work_dir/align/tform/*.h5` output from the `optimization` step above, so either or both
+can be run.
+
+```bash
+docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+    python /opt/feabas/scripts/align_main.py --mode tensorstore_rendering
+
+# Generate a mip pyramid (mip1-mip7 by default) for the rendered volume.
+docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+    python /opt/feabas/scripts/align_main.py --mode tensorstore_downsample
+```
+
+Rendering is checkpointed per z-block (`work_dir/align/render_flags/`), so a `tensorstore_rendering`
+run can be safely interrupted and re-run — already-completed blocks are skipped. To force a
+section range to be re-rendered (e.g. after fixing a bug or re-aligning), delete its flag file(s)
+under `work_dir/align/render_flags/` first; otherwise that range will be reported as already done.
+
 ### Distributed Processing
 
 Most steps support `--start`, `--stop`, and `--step` to process a subset of sections, useful for distributing work across multiple containers or machines:
@@ -133,6 +155,9 @@ Most steps support `--start`, `--stop`, and `--step` to process a subset of sect
 docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
     python /opt/feabas/scripts/stitch_main.py --mode rendering --start 0 --stop 50 --step 1
 ```
+
+For `tensorstore_rendering`, `--start`/`--stop`/`--step` index z-blocks (each covering up to
+`chunk_shape`'s Z extent, 64 sections by default) rather than individual sections.
 
 ## Notes
 
