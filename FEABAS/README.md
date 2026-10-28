@@ -37,6 +37,39 @@ my_project/                        ← mounted to /my_project in the container
          └── material_table.yaml
 ```
 
+### Stitch Coordinate File Format
+
+Stitch coordinate files (`.txt`) are tab-separated value (TSV) files that define the tile arrangement for each section. They specify image metadata and tile positions.
+
+**File format example:**
+
+```
+{ROOT_DIR}      /images/s0001
+{RESOLUTION}    4.0
+{TILE_SIZE}     3000    4000
+Tile_0001.tif   0       0
+Tile_0002.tif   3600    0
+Tile_0003.tif   7200    0
+```
+
+**Key points:**
+
+- `{ROOT_DIR}` — Absolute path or mounted path to the image directory containing the tiles. When mounting image data in Docker, set this to the container's mount point (e.g., `/images` if using `-v /path/to/images:/images`)
+- `{RESOLUTION}` — Pixel resolution in nanometers
+- `{TILE_SIZE}` — Image tile dimensions: height (first) and width (second) in pixels
+- **Tile table** — Each row lists: relative path, x coordinate, y coordinate (all tab-separated)
+
+**Docker volume mounting example:**
+
+If your image data is stored at `/home/user/raw_data/s0001/` on the host, mount it as read-only in the container:
+
+```bash
+docker run --rm -v /path/to/my_project:/my_project -v /home/user/raw_data:/images:ro feabas:90a42c4 \
+    python /opt/feabas/scripts/stitch_main.py --mode matching
+```
+
+Then in `stitch_coord/s0001.txt`, set `{ROOT_DIR}` to `/images` (the container path, not the host path).
+
 **Config resolution:** FEABAS detects `configs/general_configs.yaml` in the current directory (`/my_project`) and uses `working_directory: ./work_dir` to locate job configs at `work_dir/configs/<job>_configs.yaml`. These override the package defaults. Any key not present in your config files falls back to the package defaults at `/opt/feabas/configs/default_<job>_configs.yaml`.
 
 Set `working_directory` in `configs/general_configs.yaml` to `./work_dir`:
@@ -74,21 +107,25 @@ The container is configured with `HOME=/tmp` to support running as arbitrary UID
 
 ### Stitching
 
+**Important:** Mount the image data as read-only for safety. Update `/path/to/images` to point to your raw image directory, and set the `{ROOT_DIR}` in your stitch coordinate files to the container mount point (e.g., `/images`).
+
 ```bash
 # 1. Match overlapping tiles
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project -v /path/to/images:/images:ro feabas:90a42c4 \
     python /opt/feabas/scripts/stitch_main.py --mode matching
 
 # 2. Optimize tile transformations
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project -v /path/to/images:/images:ro feabas:90a42c4 \
     python /opt/feabas/scripts/stitch_main.py --mode optimization
 
 # 3. Render stitched sections
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project -v /path/to/images:/images:ro feabas:90a42c4 \
     python /opt/feabas/scripts/stitch_main.py --mode rendering
 ```
 
 ### Thumbnail Alignment
+
+Works with stitched images from the working directory (no raw image mount needed).
 
 ```bash
 docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
@@ -106,6 +143,8 @@ docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
 
 ### Fine Alignment
 
+Works with stitched images from the working directory (no raw image mount needed).
+
 ```bash
 docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
     python /opt/feabas/scripts/align_main.py --mode meshing
@@ -121,8 +160,17 @@ docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
 docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
     python /opt/feabas/scripts/align_main.py --mode optimization
 
+# Render as PNG tiles (for VAST visualization)
 docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
     python /opt/feabas/scripts/align_main.py --mode rendering
+
+# Or render as TensorStore format (Neuroglancer precomputed) for large datasets
+docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+    python /opt/feabas/scripts/align_main.py --mode tsr
+
+# Generate mipmaps for TensorStore rendering
+docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+    python /opt/feabas/scripts/align_main.py --mode tsd
 ```
 
 ### Tensorstore Rendering
@@ -152,7 +200,7 @@ under `work_dir/align/render_flags/` first; otherwise that range will be reporte
 Most steps support `--start`, `--stop`, and `--step` to process a subset of sections, useful for distributing work across multiple containers or machines:
 
 ```bash
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project -v /path/to/images:/images:ro feabas:90a42c4 \
     python /opt/feabas/scripts/stitch_main.py --mode rendering --start 0 --stop 50 --step 1
 ```
 
