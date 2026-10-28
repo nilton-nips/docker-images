@@ -163,14 +163,6 @@ docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
 # Render as PNG tiles (for VAST visualization)
 docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
     python /opt/feabas/scripts/align_main.py --mode rendering
-
-# Or render as TensorStore format (Neuroglancer precomputed) for large datasets
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
-    python /opt/feabas/scripts/align_main.py --mode tsr
-
-# Generate mipmaps for TensorStore rendering
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
-    python /opt/feabas/scripts/align_main.py --mode tsd
 ```
 
 ### Tensorstore Rendering
@@ -179,7 +171,8 @@ Alternative to the PNG tile rendering above: renders the aligned stack directly 
 sharded `neuroglancer_precomputed` TensorStore volume at `work_dir/aligned_tensorstore/`,
 instead of individual PNG tiles under `work_dir/aligned_stack/`. Both consume the same
 `work_dir/align/tform/*.h5` output from the `optimization` step above, so either or both
-can be run.
+can be run. (The mode name also accepts the short aliases `tsr` and `tsd` for
+`tensorstore_rendering` and `tensorstore_downsample`.)
 
 ```bash
 docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
