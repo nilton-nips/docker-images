@@ -30,6 +30,10 @@ RUN git clone https://github.com/YuelongWu/feabas.git . \
     && pip install --no-cache-dir git+https://github.com/drufat/triangle.git \
     && pip install --no-cache-dir -e .
 
+# Igneous (downsampling / meshing / skeletonization of precomputed volumes)
+# for post-processing FEABAS rendered outputs.
+RUN pip install --no-cache-dir igneous-pipeline
+
 RUN useradd --no-create-home --uid 1000 feabas \
     && chown -R feabas:feabas /opt/feabas
 USER feabas

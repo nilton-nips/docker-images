@@ -14,7 +14,7 @@ HASH=$(git ls-remote https://github.com/YuelongWu/feabas.git HEAD | cut -c1-7) \
 Or with a fixed tag:
 
 ```bash
-docker build -t feabas:90a42c4 .
+docker build -t feabas:1233d2f .
 ```
 
 ## Requirements
@@ -64,7 +64,7 @@ Tile_0003.tif   7200    0
 If your image data is stored at `/home/user/raw_data/s0001/` on the host, mount it as read-only in the container:
 
 ```bash
-docker run --rm -v /path/to/my_project:/my_project -v /home/user/raw_data:/images:ro feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project -v /home/user/raw_data:/images:ro feabas:1233d2f \
     python /opt/feabas/scripts/stitch_main.py --mode matching
 ```
 
@@ -83,7 +83,7 @@ working_directory: ./work_dir
 Mount your project directory to `/my_project` and invoke scripts from `/opt/feabas/scripts/`:
 
 ```bash
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project feabas:1233d2f \
     python /opt/feabas/scripts/<script>_main.py --mode <mode>
 ```
 
@@ -92,14 +92,14 @@ docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
 To run the container as a specific user and group (useful for matching host system file ownership), use the `-u` flag:
 
 ```bash
-docker run --rm -u <uid>:<gid> -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -u <uid>:<gid> -v /path/to/my_project:/my_project feabas:1233d2f \
     python /opt/feabas/scripts/<script>_main.py --mode <mode>
 ```
 
 **Example with UID 1001 and GID 1001:**
 
 ```bash
-docker run --rm -u 1001:1001 -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -u 1001:1001 -v /path/to/my_project:/my_project feabas:1233d2f \
     python /opt/feabas/scripts/stitch_main.py --mode matching
 ```
 
@@ -111,15 +111,15 @@ The container is configured with `HOME=/tmp` to support running as arbitrary UID
 
 ```bash
 # 1. Match overlapping tiles
-docker run --rm -v /path/to/my_project:/my_project -v /path/to/images:/images:ro feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project -v /path/to/images:/images:ro feabas:1233d2f \
     python /opt/feabas/scripts/stitch_main.py --mode matching
 
 # 2. Optimize tile transformations
-docker run --rm -v /path/to/my_project:/my_project -v /path/to/images:/images:ro feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project -v /path/to/images:/images:ro feabas:1233d2f \
     python /opt/feabas/scripts/stitch_main.py --mode optimization
 
 # 3. Render stitched sections
-docker run --rm -v /path/to/my_project:/my_project -v /path/to/images:/images:ro feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project -v /path/to/images:/images:ro feabas:1233d2f \
     python /opt/feabas/scripts/stitch_main.py --mode rendering
 ```
 
@@ -128,16 +128,16 @@ docker run --rm -v /path/to/my_project:/my_project -v /path/to/images:/images:ro
 Works with stitched images from the working directory (no raw image mount needed).
 
 ```bash
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project feabas:1233d2f \
     python /opt/feabas/scripts/thumbnail_main.py --mode downsample
 
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project feabas:1233d2f \
     python /opt/feabas/scripts/thumbnail_main.py --mode match
 
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project feabas:1233d2f \
     python /opt/feabas/scripts/thumbnail_main.py --mode optimization
 
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project feabas:1233d2f \
     python /opt/feabas/scripts/thumbnail_main.py --mode render
 ```
 
@@ -146,22 +146,22 @@ docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
 Works with stitched images from the working directory (no raw image mount needed).
 
 ```bash
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project feabas:1233d2f \
     python /opt/feabas/scripts/align_main.py --mode meshing
 
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project feabas:1233d2f \
     python /opt/feabas/scripts/align_main.py --mode matching
 
 # Optional QC: visualize match coverage before optimization.
 # Outputs overlays to work_dir/align/matches/match_cover/ — yellow = good coverage, missing yellow = gaps.
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project feabas:1233d2f \
     python /opt/feabas/tools/visualize_align_match_coverage.py
 
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project feabas:1233d2f \
     python /opt/feabas/scripts/align_main.py --mode optimization
 
 # Render as PNG tiles (for VAST visualization)
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project feabas:1233d2f \
     python /opt/feabas/scripts/align_main.py --mode rendering
 ```
 
@@ -175,11 +175,11 @@ can be run. (The mode name also accepts the short aliases `tsr` and `tsd` for
 `tensorstore_rendering` and `tensorstore_downsample`.)
 
 ```bash
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project feabas:1233d2f \
     python /opt/feabas/scripts/align_main.py --mode tensorstore_rendering
 
 # Generate a mip pyramid (mip1-mip7 by default) for the rendered volume.
-docker run --rm -v /path/to/my_project:/my_project feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project feabas:1233d2f \
     python /opt/feabas/scripts/align_main.py --mode tensorstore_downsample
 ```
 
@@ -193,7 +193,7 @@ under `work_dir/align/render_flags/` first; otherwise that range will be reporte
 Most steps support `--start`, `--stop`, and `--step` to process a subset of sections, useful for distributing work across multiple containers or machines:
 
 ```bash
-docker run --rm -v /path/to/my_project:/my_project -v /path/to/images:/images:ro feabas:90a42c4 \
+docker run --rm -v /path/to/my_project:/my_project -v /path/to/images:/images:ro feabas:1233d2f \
     python /opt/feabas/scripts/stitch_main.py --mode rendering --start 0 --stop 50 --step 1
 ```
 
@@ -202,7 +202,7 @@ For `tensorstore_rendering`, `--start`/`--stop`/`--step` index z-blocks (each co
 
 ## Notes
 
-- **FEABAS commit:** `90a42c4`
+- **FEABAS commit:** `1233d2f`
 - **Python:** 3.12
 - The image is built on `python:3.12-slim`. The `triangle` package is installed from the [upstream git repo](https://github.com/drufat/triangle) to fix a Python 3.12 incompatibility in the PyPI release.
 - Set `MALLOC_ARENA_MAX=2` is pre-configured in the image to reduce TensorStore-related RAM fragmentation on Linux.
